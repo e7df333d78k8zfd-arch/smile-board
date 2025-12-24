@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>共有掲示板</title>
+</head>
+<body>
+
+<h2>📢 みんなの掲示板</h2>
+
+<input id="name" placeholder="名前（省略OK）">
+<br><br>
+<textarea id="message" placeholder="投稿内容"></textarea>
+<br>
+<button onclick="post()">投稿</button>
+
+<hr>
+<div id="posts"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "コピーした値",
+  authDomain: "コピーした値",
+  projectId: "コピーした値",
+  storageBucket: "コピーした値",
+  messagingSenderId: "コピーした値",
+  appId: "コピーした値"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.post = async () => {
+  const name = document.getElementById("name").value || "匿名";
+  const message = document.getElementById("message").value;
+  if (!message) return;
+
+  await addDoc(collection(db, "posts"), {
+    name,
+    message,
+    time: Date.now()
+  });
+  document.getElementById("message").value = "";
+};
+
+onSnapshot(collection(db, "posts"), snap => {
+  const div = document.getElementById("posts");
+  div.innerHTML = "";
+  snap.forEach(d => {
+    const p = d.data();
+    div.innerHTML += `<p><b>${p.name}</b>: ${p.message}</p>`;
+  });
+});
+</script>
+
+</body>
+</html>
